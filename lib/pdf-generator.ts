@@ -214,7 +214,11 @@ function renderJustifiedParagraph(
   return y;
 }
 
-export async function buildPDF(data: ProposalData): Promise<jsPDF> {
+// Imágenes ya cargadas como data URL PNG. En el navegador se omiten y se
+// cargan desde /public; en el servidor las entrega `lib/pdf-assets.server.ts`.
+export type PdfAssets = { logoPng: string | null; signaturePng: string | null };
+
+export async function buildPDF(data: ProposalData, assets?: PdfAssets): Promise<jsPDF> {
   const products = getProducts(data.type);
   const doc = new jsPDF({ unit: "mm", format: "letter", compress: true });
   const pageW = doc.internal.pageSize.getWidth();
@@ -232,7 +236,7 @@ export async function buildPDF(data: ProposalData): Promise<jsPDF> {
     doc.text(`Página ${pg} de ${total}`, pageW - mR, pageH - 12, { align: "right" });
   };
 
-  const logo = await getLogoPng();
+  const logo = assets ? assets.logoPng : await getLogoPng();
   if (logo) {
     try {
       doc.addImage(logo, "PNG", mL, 12, 55, 18);
@@ -289,7 +293,7 @@ export async function buildPDF(data: ProposalData): Promise<jsPDF> {
 
   const sigW = 36;
   const sigH = (sigW * 227) / 637;
-  const signature = await getSignaturePng();
+  const signature = assets ? assets.signaturePng : await getSignaturePng();
   if (signature) {
     try {
       doc.addImage(signature, "PNG", mL, y + 3, sigW, sigH);
