@@ -17,9 +17,12 @@ const MONTHS_ES = [
 
 export const fmt = (n: number): string => "$ " + n.toLocaleString("es-CO");
 
+// Fecha de hoy en Colombia (UTC-5, sin horario de verano). Se calcula con
+// desfase fijo y no con la zona del proceso: en el servidor (Vercel corre en
+// UTC) la fecha local adelantaría un día entre las 7 pm y medianoche.
 export const todayStr = (): string => {
-  const d = new Date();
-  return `Cali, ${d.getDate()} de ${MONTHS_ES[d.getMonth()]} de ${d.getFullYear()}`;
+  const d = new Date(Date.now() - 5 * 60 * 60 * 1000);
+  return `Cali, ${d.getUTCDate()} de ${MONTHS_ES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 };
 
 const PAYMENT_LABELS: Record<PaymentTermsKey, string> = {
